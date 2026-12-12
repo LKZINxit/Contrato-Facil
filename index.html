@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrato Fácil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4fa;color:#17243a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#101c36,#294b83);color:white;padding:28px 18px}
+header .wrap,main{max-width:850px;margin:auto}header h1{margin:0;font-size:27px}header p{color:#cfdbf3;margin-bottom:0}
+main{padding:20px 14px}.card{background:white;border:1px solid #e0e5ef;border-radius:15px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #14284b09}
+h2{font-size:19px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8deea;border-radius:8px;font-size:14px;background:white;color:#17243a}
+textarea{resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:bold}.primary{background:#3768e8;color:white}.secondary{background:#edf1f8;color:#243653}
+button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+small,.muted{color:#718096}.hidden{display:none!important}.notice{padding:12px;border-radius:9px;background:#fff8e6;color:#76520a;font-size:13px;line-height:1.5}
+.good{background:#eaf8ef;color:#176236;padding:12px;border-radius:9px;font-size:13px}.signature{background:#f7f9fc;padding:10px;border-radius:10px}
+canvas{display:block;width:100%;height:145px;border:1px dashed #9aa8bd;border-radius:9px;background:#fff;touch-action:none}
+.paper{background:white;border:1px solid #ddd;padding:25px;color:#222;font-family:Georgia,serif;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;min-height:180px}
+.paper img{width:180px;height:65px;object-fit:contain;display:block}.accountbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.code{font-size:22px;font-weight:bold;letter-spacing:1px;color:#294b83;overflow-wrap:anywhere}
+footer{text-align:center;padding:15px;color:#718096;font-size:12px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.card{padding:16px}header h1{font-size:23px}}
+@media print{body{background:white}header,.no-print,footer{display:none!important}main{padding:0;max-width:none}.card{border:0;box-shadow:none;padding:0}.paper{border:0;padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>✍️ Contrato Fácil</h1><p>Crie, compartilhe e assine seus contratos.</p><small style="color:#cbd8ef">PLATAFORMA DEMONSTRATIVA · SEM BANCO DE DADOS</small></div></header>
+<main>
+<section class="card" id="authCard">
+<h2>🔐 Acesso à sua conta</h2>
+<p class="muted">Crie seu usuário ou entre com uma conta já criada neste navegador.</p>
+<label>Nome de usuário</label><input id="username" autocomplete="username" maxlength="20" placeholder="Ex.: lukas123">
+<label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres">
+<div class="actions"><button class="primary" onclick="register()">Criar conta</button><button class="secondary" onclick="login()">Entrar</button></div>
+<p id="authMsg" class="muted"></p>
+<div class="notice">Sem servidor, sua conta existe somente neste navegador e aparelho. A senha fica guardada como resumo criptográfico local, mas isso não equivale a autenticação segura. Limpar os dados do navegador pode apagar sua conta e seu histórico. Não use senha importante nem dados pessoais sensíveis.</div>
+</section>
+
+<section class="card hidden" id="homeCard">
+<div class="accountbar"><div><b>Minha conta</b><div id="userEmail" class="muted"></div></div><button class="secondary" onclick="logout()">Sair</button></div>
+<label>Seu código pessoal</label><div class="code" id="myCode"></div>
+<small>Seu código identifica seu usuário neste aparelho. Compartilhe-o com a outra pessoa, mas lembre-se: sem servidor, ele não cria uma caixa de entrada nem sincroniza contratos.</small>
+<div class="actions"><button class="secondary" onclick="copyCode()">Copiar meu código</button></div>
+</section>
+
+<section class="card hidden" id="createCard">
+<h2>📄 Criar contrato</h2>
+<label>Tipo de contrato</label><select id="tipo"><option>Prestação de serviços</option><option>Compra e venda</option><option>Aluguel</option><option>Empréstimo</option><option>Parceria</option><option>Personalizado</option></select>
+<div class="grid"><div><label>Valor (R$)</label><input id="valor" placeholder="0,00"></div><div><label>Data</label><input id="data" type="date"></div></div>
+<label>Descrição do acordo</label><textarea id="descricao" rows="3" placeholder="Descreva o acordo..."></textarea>
+<label>Prazo e condições</label><textarea id="prazo" rows="3" placeholder="Descreva os prazos..."></textarea>
+<h2 style="margin-top:20px">👤 Primeira parte (quem está criando)</h2>
+<label>Nome completo</label><input id="nome1" placeholder="Nome completo">
+<label>CPF (opcional)</label><input id="cpf1" placeholder="Não recomendamos inserir dados sensíveis em links compartilhados">
+<div class="signature"><label>Assinatura da primeira parte</label><canvas id="sig1"></canvas><button class="secondary no-print" onclick="clearSig(1)">Limpar assinatura</button></div>
+<h2 style="margin-top:20px">👤 Segunda parte (quem vai receber)</h2>
+<label>Código pessoal do destinatário</label><input id="destCode" placeholder="Ex.: CF-12345678">
+<label>Nome completo (opcional)</label><input id="nome2" placeholder="Nome de quem vai receber">
+<div class="actions"><button class="primary" onclick="makeShare()">Gerar link para assinatura</button></div>
+<p id="createMsg" class="muted"></p><div id="shareBox" class="hidden"><label>Link do contrato</label><textarea id="shareLink" rows="3" readonly></textarea><div class="actions"><button class="primary" onclick="copyShare()">Copiar link</button><button class="secondary" onclick="shareNative()">Compartilhar</button></div></div>
+</section>
+
+<section class="card hidden" id="receiveCard">
+<h2>📨 Contrato recebido</h2><p class="muted">Confira os dados antes de assinar.</p><div id="receivedDoc" class="paper"></div>
+<div class="signature" id="receiverSignBox"><label>Sua assinatura</label><canvas id="sig2"></canvas><button class="secondary no-print" onclick="clearSig(2)">Limpar assinatura</button><div class="actions"><button class="primary" onclick="signReceived()">Assinar e gerar link de retorno</button></div></div>
+<div id="returnBox" class="hidden"><p class="good">Assinatura adicionada ao documento neste aparelho.</p><label>Link atualizado para devolver a quem enviou</label><textarea id="returnLink" rows="3" readonly></textarea><div class="actions"><button class="primary" onclick="copyReturn()">Copiar link de retorno</button><button class="secondary" onclick="printReceived()">Salvar PDF</button></div></div>
+</section>
+
+<section class="card hidden" id="historyCard"><h2>🗂️ Histórico neste aparelho</h2><div id="historyList" class="muted">Nenhum contrato salvo localmente.</div></section>
+<section class="card hidden" id="finalCard"><h2>📑 Documento</h2><div id="finalDoc" class="paper"></div><div class="actions no-print"><button class="secondary" onclick="window.print()">Salvar PDF</button><button class="secondary" onclick="copyFinal()">Copiar texto</button></div></section>
+<footer>Contrato Fácil · Ferramenta demonstrativa · 2026</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), usersKey='cf_users_v2', sessionKey='cf_session_v2';
+let current=null, received=null, finalText='';
+const pads={};
+function encode(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))}
+function decode(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function cleanUsername(){return $('username').value.trim().toLowerCase()}
+function codeFor(username){let h=0;for(let c of username)h=(h*31+c.charCodeAt(0))>>>0;return 'CF-'+h.toString(16).toUpperCase().padStart(8,'0').slice(-8)}
+async function passwordHash(password){const bytes=new TextEncoder().encode(password);const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function users(){try{return JSON.parse(localStorage.getItem(usersKey)||'{}')}catch(e){return {}}}
+async function register(){let name=cleanUsername(),p=$('password').value;if(!/^[a-z0-9_]{3,20}$/.test(name)){$('authMsg').textContent='Use de 3 a 20 caracteres: letras sem acento, números ou _. ';return}if(p.length<6){$('authMsg').textContent='A senha precisa ter pelo menos 6 caracteres.';return}let u=users();if(u[name]){$('authMsg').textContent='Esse nome de usuário já existe neste navegador. Entre nele.';return}u[name]={passwordHash:await passwordHash(p),code:codeFor(name)};localStorage.setItem(usersKey,JSON.stringify(u));enter(name,u[name]);}
+async function login(){let name=cleanUsername(),p=$('password').value,u=users();if(!u[name]||u[name].passwordHash!==await passwordHash(p)){$('authMsg').textContent='Nome de usuário ou senha incorretos neste navegador.';return}enter(name,u[name])}
+function enter(name,u){current={username:name,code:u.code};localStorage.setItem(sessionKey,name);$('authCard').classList.add('hidden');$('homeCard').classList.remove('hidden');$('createCard').classList.remove('hidden');$('historyCard').classList.remove('hidden');$('userEmail').textContent='@'+name;$('myCode').textContent=u.code;renderHistory()}
+function logout(){current=null;localStorage.removeItem(sessionKey);$('homeCard').classList.add('hidden');$('createCard').classList.add('hidden');$('historyCard').classList.add('hidden');$('authCard').classList.remove('hidden')}
+function copyCode(){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(current.code).then(()=>alert('Código copiado!')).catch(()=>alert('Seu código: '+current.code))}else alert('Seu código: '+current.code)}
+function setupPad(id){let c=$(id),ctx=c.getContext('2d'),active=false;function resize(){let old=c.toDataURL(),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=145*d;ctx.setTransform(d,0,0,d,0,0);ctx.strokeStyle='#17243a';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';if(old&&old!=='data:,'){let im=new Image();im.onload=()=>ctx.drawImage(im,0,0,r.width,145);im.src=old}}resize();new ResizeObserver(resize).observe(c);c.addEventListener('pointerdown',e=>{active=true;c.setPointerCapture(e.pointerId);let r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top);pads[id]=true});c.addEventListener('pointermove',e=>{if(!active)return;let r=c.getBoundingClientRect();ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke()});['pointerup','pointercancel','lostpointercapture'].forEach(x=>c.addEventListener(x,()=>active=false));}
+function clearSig(n){let c=$('sig'+n),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);pads['sig'+n]=false}
+function signature(n){return pads['sig'+n]?$ ('sig'+n).toDataURL('image/png'):''}
+function makeShare(){if(!current)return;let dest=$('destCode').value.trim().toUpperCase();if(!/^CF-[A-F0-9]{8}$/.test(dest)){ $('createMsg').textContent='Informe um código pessoal válido no formato CF-XXXXXXXX.';return}
+let data={id:'CF'+Date.now().toString(36),type:$('tipo').value,value:$('valor').value,date:$('data').value,description:$('descricao').value,terms:$('prazo').value,one:$('nome1').value,two:$('nome2').value,cpf:$('cpf1').value,owner:current.username,ownerCode:current.code,destCode:dest,sig1:signature(1),sig2:'',created:new Date().toISOString()};
+if(!data.one||!data.description){$('createMsg').textContent='Preencha ao menos o nome da primeira parte e a descrição.';return}
+let link=location.href.split('#')[0]+'#receber='+encode(data);$('shareLink').value=link;$('shareBox').classList.remove('hidden');$('createMsg').textContent='Link criado. Envie para a outra pessoa por mensagem.';saveHistory(data)}
+function copyShare(){copyText($('shareLink').value)}
+function shareNative(){let url=$('shareLink').value;if(navigator.share)navigator.share({title:'Contrato Fácil',text:'Abra o link para conferir e assinar o contrato:',url});else copyShare()}
+function copyText(t){if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert('Copiado!')).catch(()=>prompt('Copie o texto:',t))}else prompt('Copie o texto:',t)}
+function renderData(d){let date=d.date?d.date.split('-').reverse().join('/'):'Não informado';return `CONTRATO DEMONSTRATIVO\n${d.type}\n\nPRIMEIRA PARTE: ${d.one||'Não informada'}\nSEGUNDA PARTE: ${d.two||'A preencher'}\n\nOBJETO / DESCRIÇÃO:\n${d.description||'Não informado'}\n\nVALOR: R$ ${d.value||'Não informado'}\nPRAZO E CONDIÇÕES:\n${d.terms||'Não informado'}\n\nData: ${date}\n\n${d.sig1?'[Assinatura da primeira parte incluída]':'Assinatura da primeira parte pendente'}\n${d.sig2?'[Assinatura da segunda parte incluída]':'Assinatura da segunda parte pendente'}\n\nDocumento demonstrativo. Confirme os termos antes de assinar.`}
+function renderDoc(d,el){el.replaceChildren();let h=document.createElement('h3');h.textContent='CONTRATO DEMONSTRATIVO';h.style.textAlign='center';let pre=document.createElement('div');pre.textContent=renderData(d);el.append(h,pre);[1,2].forEach(n=>{let src=d['sig'+n];if(src){let im=document.createElement('img');im.src=src;im.alt='Assinatura '+n;el.append(im)}})}
+function openReceived(d){received=d;$('authCard').classList.add('hidden');$('homeCard').classList.add('hidden');$('createCard').classList.add('hidden');$('historyCard').classList.add('hidden');$('receiveCard').classList.remove('hidden');renderDoc(d,$('receivedDoc'));if(d.sig2){$('receiverSignBox').classList.add('hidden');$('returnBox').classList.remove('hidden');$('returnLink').value=location.href}else setupPad('sig2')}
+function signReceived(){if(!received)return;if(!pads.sig2){alert('Faça sua assinatura no campo antes de continuar.');return}received.sig2=signature(2);received.signedAt=new Date().toISOString();let link=location.href.split('#')[0]+'#receber='+encode(received);$('returnLink').value=link;$('receiverSignBox').classList.add('hidden');$('returnBox').classList.remove('hidden');renderDoc(received,$('receivedDoc'));saveHistory(received)}
+function copyReturn(){copyText($('returnLink').value)}
+function printReceived(){renderDoc(received,$('finalDoc'));$('receiveCard').classList.add('hidden');$('finalCard').classList.remove('hidden');window.print()}
+function saveHistory(d){let k='cf_history_'+(current?.username||'visitante');let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}a=a.filter(x=>x.id!==d.id);a.unshift({id:d.id,type:d.type,one:d.one,two:d.two,created:d.created,signed:!!d.sig2});localStorage.setItem(k,JSON.stringify(a.slice(0,30)));renderHistory()}
+function renderHistory(){if(!current)return;let a=[];try{a=JSON.parse(localStorage.getItem('cf_history_'+current.username)||'[]')}catch(e){}$('historyList').textContent=a.length?'':'Nenhum contrato salvo localmente.';if(a.length){let ul=document.createElement('ul');a.forEach(x=>{let li=document.createElement('li');li.textContent=x.type+' · '+(x.one||'Parte 1')+' / '+(x.two||'Parte 2')+' · '+(x.signed?'Assinado pela segunda parte':'Aguardando assinatura');ul.append(li)});$('historyList').replaceChildren(ul)}}
+function copyFinal(){copyText($('finalDoc').innerText)}
+$('data').value=new Date().toLocaleDateString('en-CA');
+let match=location.hash.match(/^#receber=(.+)$/);if(match){try{openReceived(decode(match[1]))}catch(e){alert('Não foi possível abrir o link do contrato. Peça um novo link a quem enviou.')}}else{let saved=localStorage.getItem(sessionKey),u=users();if(saved&&u[saved])enter(saved,u[saved])}
+setupPad('sig1');
+</script>
+</body></html>
