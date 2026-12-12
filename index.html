@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c36">
+<meta name="description" content="Crie, compartilhe e assine contratos pelo Contrato Fácil.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Contrato Fácil</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4fa;color:#17243a;font-family:Arial,sans-serif}
@@ -109,5 +114,6 @@ function copyFinal(){copyText($('finalDoc').innerText)}
 $('data').value=new Date().toLocaleDateString('en-CA');
 let match=location.hash.match(/^#receber=(.+)$/);if(match){try{openReceived(decode(match[1]))}catch(e){alert('Não foi possível abrir o link do contrato. Peça um novo link a quem enviou.')}}else{let saved=localStorage.getItem(sessionKey),u=users();if(saved&&u[saved])enter(saved,u[saved])}
 setupPad('sig1');
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Falha ao registrar o modo offline:', err))); }
 </script>
 </body></html>
